@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЗЗР: тренажер і пошук</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#192C5F">
+<style>
+/* Layout idea: two large entry cards, install hint underneath. */
+:root{--bg:#EDF2FA;--surface:#fff;--ink:#0F1E3A;--muted:#51607D;--line:#D0DCEE;--brand:#2E55A5;--accent:#2BC5F5;--accent-ink:#FFFFFF;--f-display:'Geologica','Segoe UI',system-ui,sans-serif;--f-body:'Onest','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0A1326;--surface:#121F38;--ink:#E6EEFB;--muted:#9FB0CF;--line:#22345A;--brand:#8DB4F0;--accent:#6C9BE8;--accent-ink:#0A1326;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto;display:grid;gap:14px}
+h1{font:700 26px/1.15 var(--f-display);margin:0 0 4px;text-wrap:balance}
+p{margin:0;color:var(--muted)}
+a.card{display:grid;gap:4px;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+a.card b{font:700 20px/1.2 var(--f-display)}
+a.card span{color:var(--muted);font-size:15px}
+a.card.main{background:linear-gradient(135deg,#192C5F,#3F86D6);border-color:#2E55A5;color:#fff;box-shadow:0 3px 0 rgba(11,46,107,.35)}
+a.card.main span{color:#fff;opacity:.85}
+.how{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:15px}
+.how h2{font:700 16px/1.3 var(--f-display);margin:0 0 6px}
+.how ol{margin:0;padding-left:20px;display:grid;gap:4px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>ЗЗР: тренажер і пошук</h1><p>Дані з каталогів DEFENDA та ще дванадцяти компаній. Працює без інтернету.</p></header>
+  <a class="card main" href="trainer/"><b>Тренажер DEFENDA</b><span>Картки, тести, спектр дії, норми, таблиці</span></a>
+  <a class="card" href="finder/"><b>Пошук препаратів</b><span>За назвою, діючою речовиною та культурою, усі 13 каталогів</span></a>
+  <section class="how"><h2>Як поставити іконку на iPhone</h2>
+    <ol><li>Відкрийте обраний розділ у Safari.</li><li>Натисніть «Поділитися» (квадрат зі стрілкою).</li><li>Оберіть «На початковий екран» і «Додати».</li></ol>
+    <p style="margin-top:8px;font-size:14px">Тренажер і пошук ставляться окремо, кожен зі своєю іконкою.</p></section>
+</main>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
