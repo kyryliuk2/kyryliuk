@@ -488,6 +488,7 @@ nav.tabs button.mhide{display:none!important}
 .mit .badge{position:absolute;top:6px;right:8px;left:auto;margin:0}
 @media (prefers-reduced-motion:reduce){.mbk,.msh{transition:none}}
 .hr{gap:6px}.hr .gear{width:38px;height:38px}.hr #askBtn{width:32px;height:32px;background:none;border-color:transparent;color:rgba(255,255,255,.92)}@media (max-width:380px){.hr .streak{display:none}}
+@media (max-width:759px){nav.tabs{padding-bottom:calc(var(--lift) + env(safe-area-inset-bottom) * .3)!important}}
 </style>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2386,7 +2387,7 @@ function nutBarHtml(){
   return `<div class="bar"><span>Живлення</span><span class="trk two"><i class="seen" style="width:${pctOf(cs.seen, cs.total)}%"></i><i style="width:${Math.round(cs.mastery * 100)}%"></i></span><span>${Math.round(cs.mastery * 100)}%</span></div>`;
 }
 
-window.__MAIN_TABS = ['table','nutr','sch'];
+window.__MAIN_TABS = ['cards','quiz','nutr','sch'];
 window.__TOP_TABS = ['ref'];
 /* ---------- нижнє меню: головні вкладки + «Інше» (решта відкривається знизу) ---------- */
 (function(){
