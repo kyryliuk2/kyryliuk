@@ -2051,6 +2051,16 @@ function sBind(v){
 }
 
 /* ---------- Імпорт цін із файлу (xlsx / csv): розбір у браузері, дані лишаються на пристрої ---------- */
+// Мачо, Супер мачо, ПАР Мачо — це лише ПАР (ад'юванти), а не гербіциди: виправляємо підпис типу й варіанту в меню
+SCH.menu.forEach(b => b.phases.forEach(ph => ph.it.forEach(it => {
+  if (/^(пар\s+)?(супер\s+)?мачо$/i.test(String(it.n).trim())) {
+    const add = [];
+    if (it.ty && !/ад.ювант|прилипач/i.test(it.ty)) add.push('Додається до: ' + it.ty);
+    if (it.v && /гербіц/i.test(it.v)) { add.push('Додається до: ' + it.v); it.v = ''; }
+    if (add.length) it.note = ((it.note ? it.note + '. ' : '') + add.join('. ')).trim();
+    it.ty = "ПАР (ад'ювант)";
+  }
+})));
 const SL_LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', i: 'і', b: 'в', h: 'н' };
 function sNorm(t){
   let s = String(t == null ? '' : t).toLowerCase().replace(/ё/g, 'е').replace(/[’'`ʼ"«»]/g, '');
@@ -2128,6 +2138,7 @@ function sKnown(){
   const add = (k, n) => { if (!k) return; (SIAL[k] = SIAL[k] || []); if (SIAL[k].indexOf(n) < 0) SIAL[k].push(n); };
   SCH.crops.forEach(c => Object.values(c.lv).forEach(vs => vs.forEach(v => v.phases.forEach(ph => ph.it.forEach(it => {
     const k = sNorm(it.n); m[k] = it.n; add(k, it.n);
+    if (/^пар\s/i.test(it.n)) { const pk = sNorm(it.n.replace(/^пар\s+/i, '')); if (pk) { if (!m[pk]) m[pk] = it.n; add(pk, it.n); } }
     if (/\sабо\s/i.test(it.n)) it.n.split(/\sабо\s/i).forEach(part => { const pk = sNorm(part); if (pk) { if (!m[pk]) m[pk] = it.n; add(pk, it.n); } });
   })))));
   return m;
