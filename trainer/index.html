@@ -450,6 +450,25 @@ html.rl-open,html.rl-open body{overflow:hidden;overscroll-behavior:none}
 .rlside #rlx{background:var(--brand);border-color:var(--brand);color:var(--bg);font-size:22px}
 .rlside span{font-size:11px;color:var(--muted);font-weight:700}
 
+/* ---- Тест: згортані розділи ---- */
+.qaccs{display:grid;gap:8px;margin:8px 0 12px}
+.qacc{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.qacc.open{border-color:var(--brand)}
+.qah{display:flex;align-items:stretch}
+.qtg{flex:none;width:52px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0}
+.qtg i{width:36px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.qtg i:after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.qtg[aria-pressed="true"] i{background:var(--brand)}
+.qtg[aria-pressed="true"] i:after{transform:translateX(14px)}
+.qhd{flex:1;min-width:0;border:0;background:none;display:flex;align-items:center;gap:8px;padding:13px 14px 13px 0;text-align:left;color:var(--ink);font-size:15px}
+.qacc:not(:has(.qtg)) .qhd{padding-left:14px}
+.qhd b{font-weight:700}
+.qhd span{flex:1;min-width:0;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qhd em{font-style:normal;color:var(--muted);transition:transform .15s}
+.qacc.open .qhd em{transform:rotate(180deg)}
+.qbody{padding:2px 12px 10px;border-top:1px solid var(--line)}
+.chip.lock{opacity:.55}
+
 nav.tabs button{font-size:8.5px;padding:8px 0 9px;letter-spacing:-.1px}
 nav.tabs button .ti{width:21px;height:21px}
 </style>
@@ -664,12 +683,13 @@ PRODUCTS.forEach(p => {
 });
 const BASEKIND = { prod:'prod', rprod:'prod', spec:'spec', rspec:'spec', use:'use' };
 const REVKIND = { rprod:1, rspec:1 };
-const f = { cats:[], crops:[], kinds:[], dirs:[], nut:[] };   // порожній масив = «Усі»; скрізь можна обрати кілька варіантів
+const f = { cats:[], crops:[], kinds:[], dirs:[], nut:[], nutOn:false, zzrOn:true };   // порожній масив = «Усі»; скрізь можна обрати кілька варіантів
 const catSel = p => !f.cats.length || f.cats.includes(catOf(p));
 function cropMatch(text, key){ const t = text.toLowerCase(); return (Array.isArray(key)?key:[key]).some(k => t.includes(k)); }
 function cropKey(){ if (!f.crops.length) return null; const ks = []; CROPS.forEach(x => { if (f.crops.includes(x[0])) ks.push(...(Array.isArray(x[1]) ? x[1] : [x[1]])); }); return ks.length ? ks : null; }
 const dirOnly = () => f.dirs.length === 1 ? f.dirs[0] : null;
 function inFilter(c){
+  if (!f.zzrOn) return false;
   if (!catSel(c.p)) return false;
   if (f.kinds.length && !f.kinds.includes(BASEKIND[c.kind])) return false;
   if (REVKIND[c.kind]){ if (dirOnly() === 'fwd') return false; } else if (dirOnly() === 'rev') return false;
@@ -680,7 +700,7 @@ function inFilter(c){
   }
   return true;
 }
-const deck = () => ALLCARDS.filter(inFilter);
+const deck = () => ALLCARDS.filter(inFilter).concat(NUTCARDS.filter(nutIn));
 const st = id => S.cards[id] || { b:0, d:0, n:0, w:0, m:0 };
 function counts(cards){
   const now = Date.now(); let nw=0, due=0, seen=0, learned=0, mist=0, mastery=0;
@@ -700,13 +720,13 @@ function inText(ms){
   const d = Math.ceil(h / 24); return 'за ' + d + ' ' + plural(d, 'день', 'дні', 'днів');
 }
 function nextDue(cards){ const now = Date.now(); let m = Infinity; cards.forEach(c => { const s = st(c.id); if (s.b && s.d > now && s.d < m) m = s.d; }); return m === Infinity ? null : m - now; }
-const mistakeCards = () => ALLCARDS.filter(c => st(c.id).m > 0);
+const mistakeCards = () => ALLCARDS.concat(NUTCARDS).filter(c => st(c.id).m > 0);
 const mistakeCount = () => mistakeCards().length + Object.keys(S.qerr).length;
 
 /* ---------- UI helpers ---------- */
 let tab = 'cards', enter = false;
 const cfg = { mode:'plan', n:10 };       // налаштування сесії карток
-const QTOPICS = [['ai','Діюча речовина'],['grp','Хімічна група'],['form','Форма'],['when','Строк / тип дії'],['spec','Спектр дії'],['role','Призначення'],['dose','Норми'],['target','Проти чого'],['crops','Культури']];
+const QTOPICS = [['ai','Діюча речовина'],['grp','Хімічна група'],['form','Форма'],['when','Строк / тип дії'],['role','Призначення'],['dose','Норми'],['crops','Культури']];
 const qcfg = { n:10, fmts:[], dirs:[], topics:[],   // налаштування тесту; порожній масив = «Усі» (мікс), можна обрати кілька
   get fmt(){ return this.fmts.length === 1 ? this.fmts[0] : 'mix'; }, get dir(){ return this.dirs.length === 1 ? this.dirs[0] : 'mix'; } };
 const chipRow = (label, attr, items, cur) => `<div class="filters"><span class="small muted">${label}</span>${items.map(([v,l,off]) =>
@@ -774,6 +794,7 @@ function usesHtml(p){
 function dlHtml(rows){ return `<dl class="rows">${rows.filter(r => r[1]).map(r => `<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>`; }
 const HINT = '<div class="hint">Натисніть, щоб побачити відповідь</div>';
 function cardFace(c, back){
+  if (c.kind === 'nut' || c.kind === 'nel' || c.kind === 'nrev') return nutFace(c, back);
   const p = c.p;
   if (!back){
     if (c.kind === 'prod') return `<span class="tag">${esc(p.cat)}</span><div class="big">${esc(p.name)}</div><div class="sub">Що це за препарат? Діюча речовина, спектр, норми, примітки.</div>${HINT}`;
@@ -813,9 +834,8 @@ function viewCards(){
     const mode = cfg.mode, pool = mode === 'plan' ? avail : cards.length;
     const k = cfg.n ? Math.min(cfg.n, pool) : pool;
     const nd = nextDue(cards), mc = mistakeCards().length;
-    v.innerHTML = filterBar() +
-      multiRow('Напрямок:', 'dir', [['fwd','Назва → відповідь'],['rev','Відповідь → назва']], f.dirs) +
-      multiRow('Тип:', 'kind', [['prod','Препарати'],['spec','Спектр дії'],['use','Норми по культурах', dirOnly()==='rev']], f.kinds) + `
+    v.innerHTML = quizFilters(multiRow('Напрямок:', 'dir', [['fwd','Назва → відповідь'],['rev','Відповідь → назва']], f.dirs) +
+      multiRow('Тип:', 'kind', [['prod','Препарати'],['spec','Спектр дії'],['use','Норми по культурах', dirOnly()==='rev']], f.kinds)) + `
       <div class="stats s4">
         <div class="stat"><b>${cs.nw}</b><span>нових</span></div>
         <div class="stat"><b>${cs.due}</b><span>на повторення</span></div>
@@ -838,6 +858,7 @@ function viewCards(){
     bindFilters(render);
     bindMulti('dir', f.dirs, 2, render, () => { if (dirOnly() === 'rev'){ const i = f.kinds.indexOf('use'); if (i >= 0) f.kinds.splice(i, 1); } });
     bindMulti('kind', f.kinds, 3, render);
+    nutBind(render);
     bindChips('cmode', x => { cfg.mode = x; render(); });
     bindChips('cn', x => { cfg.n = +x; render(); });
     $('#go').onclick = () => { startSession(mode, cfg.n); render(); };
@@ -896,8 +917,9 @@ function wrongVals(p, getter, correct, n){
   if (o.length < n) o = o.concat(distinct(PRODUCTS.filter(x => x !== p).map(getter), [correct].concat(o), n - o.length));
   return o;
 }
-const expText = p => `${p.name} · ${p.ai}${p.grp ? ' · ' + p.grp : ''}${p.spec ? '. ' + p.lab + ': ' + p.spec : ''}`;
-const roleOk = p => { if (!p.role) return false; const r = nz(p.role); return !String(p.name).toLowerCase().split(/\s+/).some(w => w.length >= 3 && r.includes(nz(w))); };
+const expText = p => `${p.name} · ${p.ai}${p.grp ? ' · ' + p.grp : ''}`;
+const ROLE_SPEC = /спектр|хвороб|гнил|плямист|іржа|ржа|борошнист|фузаріоз|септоріоз|пероноспороз|мілдью|оїдіум|парша|кокомікоз|бур.ян|шкідник|проти |кліщ|попелиц|трипс|блішк|клоп|злакові|дводольні|багаторічн|однорічн|нематод|гризун|слимак/i;
+const roleOk = p => { if (!p.role || p.cat === 'Фунгіциди' || ROLE_SPEC.test(p.role)) return false; const r = nz(p.role); return !String(p.name).toLowerCase().split(/\s+/).some(w => w.length >= 3 && r.includes(nz(w))); };
 const specCat = p => !!p.spec && ['Гербіциди','Фунгіциди','Інсектициди'].includes(p.cat);
 
 /* атрибути препарату: вперед (назва → значення), назад (опис → назва), твердження для «вірно/невірно» */
@@ -912,8 +934,8 @@ const ATTR = {
           rev:p => specUnique(p), rq:p => `Який препарат працює проти ${CAT_WORD[p.cat]}: ${shortSpec(p.spec)}?`, rtf:(p,n) => `Проти ${CAT_WORD[p.cat]} «${shortSpec(p.spec)}» працює ${n}.` },
   role: { ok:p => roleOk(p), get:p => p.name, only:'rev', rev:p => true, rq:p => `Який препарат: «${p.role}»`, rtf:(p,n) => `«${p.role}» — це ${n}.` }
 };
-const MC_FWD = ['ai','grp','form','when','spec','dose','target'];
-const MC_REV = ['ai','spec','role'];
+const MC_FWD = ['ai','grp','form','when','dose'];
+const MC_REV = ['ai','role'];
 
 function mkMC(text, correct, wrong, extra){
   const opts = shuffle([correct].concat(wrong));
@@ -1021,7 +1043,7 @@ function makeQuestion(p, fmtWish, dirWish, only, tset){
     } else if (fmt === 'type'){
       MC_REV.forEach(t => combos.push([t, 'rev']));
     } else if (fmt === 'multi'){
-      combos = [['crops', 'fwd'], ['terms', 'fwd']];
+      combos = [['crops', 'fwd']];
     }
     if (only) combos = combos.filter(x => x[0] === only.topic);
     if (tset) combos = combos.filter(x => tset.has(x[0] === 'terms' ? 'spec' : x[0]));
@@ -1118,15 +1140,15 @@ function viewQuiz(){
   const v = $('#view');
   if (!quiz){
     const pool = quizPool().length, ne = Object.keys(S.qerr).length;
-    v.innerHTML = filterBar() + nutRow() + `<div class="panel"><h2>Тест</h2>
-      <p class="muted small" style="margin:0 0 12px">Питання про діючі речовини, групи, строки, норми, культури й спектр. Варіанти добираються з тієї ж категорії, тому відрізнити їх непросто. Помилки автоматично потрапляють у розділ «Помилки».</p>
+    v.innerHTML = quizFilters() + `<div class="panel"><h2>Тест</h2>
+      <p class="muted small" style="margin:0 0 12px">Питання про діючі речовини, групи, строки, норми та культури. Варіанти добираються з тієї ж категорії, тому відрізнити їх непросто. Помилки автоматично потрапляють у розділ «Помилки».</p>
       ${multiRow('Теми:', 'qtop', QTOPICS, qcfg.topics)}
       ${multiRow('Напрямок:', 'qdir', [['fwd','Назва → відповідь'],['rev','Відповідь → назва']], qcfg.dirs)}
       ${multiRow('Формат:', 'qfmt', [['mc','4 варіанти'],['tf','Вірно / ні'],['type','Вписати'],['multi','Кілька'],['match','З’єднати']], qcfg.fmts)}
       ${countChips('qn', qcfg.n)}
-      <div class="hint-note">Теми «Норми», «Проти чого» і «Культури» питають про препарат (назва → відповідь). «Культури» й частина «Спектру» бувають лише у форматі «Кілька».</div>
-      <p class="muted small" style="margin:0 0 12px">Препаратів у наборі: ${f.nut.length && !f.cats.length ? 0 : pool}.${qcfg.fmt === 'type' && qcfg.dir === 'fwd' ? ' Для «Вписати» напрямок завжди «Відповідь → назва».' : ''}${qcfg.fmt === 'multi' || qcfg.fmt === 'match' ? ' Цей формат не залежить від напрямку.' : ''}</p>
-      <button class="btn primary" id="go" style="width:100%" ${pool || nutAvail() ? '' : 'disabled'}>Почати тест</button>
+      <div class="hint-note">Теми «Норми» і «Культури» питають про препарат (назва → відповідь). «Культури» бувають лише у форматі «Кілька». Спектр дії в тестах не перевіряється, його можна вчити в картках.</div>
+      <p class="muted small" style="margin:0 0 12px">Препаратів у наборі: ${f.zzrOn ? pool : 0}.${qcfg.fmt === 'type' && qcfg.dir === 'fwd' ? ' Для «Вписати» напрямок завжди «Відповідь → назва».' : ''}${qcfg.fmt === 'multi' || qcfg.fmt === 'match' ? ' Цей формат не залежить від напрямку.' : ''}</p>
+      <button class="btn primary" id="go" style="width:100%" ${(f.zzrOn && pool) || nutAvail() ? '' : 'disabled'}>Почати тест</button>
       ${ne ? `<button class="btn again" id="goerr" style="width:100%;margin-top:10px">Робота над помилками</button>` : ''}</div>`;
     bindFilters(render);
     nutBind(render);
@@ -2217,10 +2239,15 @@ function nutrQuizBind(v){
 }
 
 /* ---------- Тренажер: спільний вибір «ЗЗР + живлення» у тесті ---------- */
-const NUT_GROUPS = [['G:Макро', 'Макроелементи'], ['G:Мікро', 'Мікроелементи']];
+const NUT_GRP = { 'G:Макро': 'Макро', 'G:Мікро': 'Мікро' };
+const qacc = { zzr: false, nut: false, crp: false }, cacc = { zzr: false, nut: false, crp: false };
+const accSt = () => tab === 'cards' ? cacc : qacc;
+const nutMem = g => NUTR.EL.filter(e => e.g === g).map(e => e.s);
 function nutEls(){
+  if (!f.nutOn) return [];
+  if (!f.nut.length) return NUTR.EL.slice();
   const out = new Set();
-  f.nut.forEach(v => { if (v.startsWith('G:')) NUTR.EL.filter(e => e.g === v.slice(2)).forEach(e => out.add(e.s)); else out.add(v); });
+  f.nut.forEach(v => { if (NUT_GRP[v]) nutMem(NUT_GRP[v]).forEach(s => out.add(s)); else out.add(v); });
   return NUTR.EL.filter(e => out.has(e.s));
 }
 function nutCrops(){
@@ -2228,20 +2255,53 @@ function nutCrops(){
   const pick = NUTR.CR.filter(c => f.crops.some(n => c.n.toLowerCase().startsWith(n.toLowerCase().slice(0, 5))));
   return pick.length ? pick : NUTR.CR;
 }
-function nutRow(){
-  const chips = NUT_GROUPS.concat(NUTR.EL.map(e => [e.s, e.s + ' · ' + e.n]));
-  return `<div class="filters"><span class="small muted">Живлення:</span><button class="chip" aria-pressed="${!f.nut.length}" data-nut="__none">Не вчити</button>` +
-    chips.map(([v, l]) => `<button class="chip" aria-pressed="${f.nut.includes(v)}" data-nut="${v}">${esc(l)}</button>`).join('') + `</div>` +
-    `<div class="small muted" style="margin:-4px 0 10px">${f.nut.length ? (f.cats.length ? 'У тест потраплять і питання ЗЗР обраних категорій, і питання про живлення (за обраними елементами та культурами).' : 'Обрано лише живлення. Щоб додати препарати, оберіть категорію вище, напр. «Гербіциди».') : 'Оберіть елементи, щоб до тесту додалися питання про живлення. Разом із категорією ЗЗР вони змішуються в одному тесті.'}</div>`;
+const nutLocked = s => { const e = NEL[s]; return f.nut.includes('G:' + e.g); };
+function nutSummary(){
+  if (!f.nutOn) return 'вимкнено';
+  if (!f.nut.length) return 'усі елементи';
+  return f.nut.map(v => NUT_GRP[v] ? (v === 'G:Макро' ? 'макроелементи' : 'мікроелементи') : v).join(', ');
+}
+function qAcc(id, title, summary, on, body, toggle){
+  const open = accSt()[id];
+  return `<div class="qacc${open ? ' open' : ''}"><div class="qah">` +
+    (toggle ? `<button class="qtg" data-qtg="${id}" aria-pressed="${on}" aria-label="Вчити: ${esc(title)}"><i></i></button>` : '') +
+    `<button class="qhd" data-qac="${id}" aria-expanded="${open}"><b>${esc(title)}</b><span>${esc(summary)}</span><em>▾</em></button></div>${open ? `<div class="qbody">${body}</div>` : ''}</div>`;
+}
+function nutBody(){
+  const chip = (v, l, on, lock) => `<button class="chip${lock ? ' lock' : ''}" aria-pressed="${on}" data-nut="${v}" ${lock ? 'disabled' : ''}>${esc(l)}</button>`;
+  const row = (g, label) => `<div class="filters"><span class="small muted">${label}</span>` + chip('G:' + g, 'Усі ' + (g === 'Макро' ? 'макро' : 'мікро'), f.nut.includes('G:' + g), false) +
+    NUTR.EL.filter(e => e.g === g).map(e => chip(e.s, e.s + ' · ' + e.n, nutLocked(e.s) || f.nut.includes(e.s), nutLocked(e.s))).join('') + `</div>`;
+  return `<div class="small muted" style="margin:0 0 6px">${f.nutOn ? 'Нічого не обрано означає всі елементи. Групу можна обрати цілою, тоді її елементи окремо не вибираються.' : 'Увімкніть перемикач зліва, щоб до тесту додалися питання про живлення.'}</div>` + row('Макро', 'Макро:') + row('Мікро', 'Мікро:');
+}
+function quizFilters(extra){
+  const zs = !f.zzrOn ? 'вимкнено' : (f.cats.length ? f.cats.join(', ') : 'усі категорії');
+  const cs = f.crops.length ? f.crops.join(', ') : 'усі культури';
+  return `<div class="qaccs">` +
+    qAcc('zzr', 'ЗЗР', zs, f.zzrOn, multiRow('Категорія:', 'cat', CATS.map(c => [c, c]), f.cats) + (extra || ''), true) +
+    qAcc('nut', 'Живлення', nutSummary(), f.nutOn, nutBody(), true) +
+    qAcc('crp', 'Культури', cs, true, multiRow('Культура:', 'crp', CROPS.map(c => [c[0], c[0]]), f.crops) + `<div class="small muted" style="margin:-4px 0 4px">Фільтр діє і на ЗЗР, і на живлення.</div>`, false) + `</div>`;
 }
 function nutBind(after){
+  document.querySelectorAll('[data-qac]').forEach(b => b.onclick = () => { play('tap'); const A = accSt(); A[b.dataset.qac] = !A[b.dataset.qac]; after(); });
+  document.querySelectorAll('[data-qtg]').forEach(b => b.onclick = () => {
+    play('tap'); const k = b.dataset.qtg;
+    if (k === 'zzr') { f.zzrOn = !f.zzrOn; if (!f.zzrOn && !f.nutOn) f.nutOn = true; }
+    else { f.nutOn = !f.nutOn; if (!f.nutOn && !f.zzrOn) f.zzrOn = true; }
+    after();
+  });
   document.querySelectorAll('[data-nut]').forEach(b => b.onclick = () => {
-    play('tap'); const v = b.dataset.nut;
-    if (v === '__none') f.nut.length = 0; else { const i = f.nut.indexOf(v); if (i >= 0) f.nut.splice(i, 1); else f.nut.push(v); }
+    play('tap'); const v = b.dataset.nut; f.nutOn = true;
+    const i = f.nut.indexOf(v);
+    if (i >= 0) f.nut.splice(i, 1);
+    else {
+      f.nut.push(v);
+      if (NUT_GRP[v]) { const m = nutMem(NUT_GRP[v]); f.nut = f.nut.filter(x => NUT_GRP[x] || !m.includes(x)); }
+      else { const g = NEL[v].g, m = nutMem(g); if (m.every(s => f.nut.includes(s))) f.nut = f.nut.filter(x => !m.includes(x)).concat('G:' + g); }
+    }
     after();
   });
 }
-function nutAvail(){ return nutEls().length && f.nut.length ? nutCrops().length : 0; }
+function nutAvail(){ return nutEls().length ? nutCrops().length : 0; }
 function nutQs(n, els, crops){
   const out = [], seen = new Set();
   const opts4 = (good, bad) => { bad = shuffle(Array.from(new Set(bad.filter(x => x && x !== good)))).slice(0, 3); if (bad.length < 3) return null; const o = shuffle([good].concat(bad)); return { opts: o, ans: o.indexOf(good), good }; };
@@ -2273,10 +2333,35 @@ function nutQs(n, els, crops){
 }
 function buildQuiz(len){
   const nu = nutEls();
-  if (!f.nut.length || !nu.length) return buildQuizZZR(len);
-  const zz = f.cats.length ? buildQuizZZR(len ? Math.ceil(len / 2) : 0) : [];
+  if (!nu.length) return buildQuizZZR(len);
+  if (!f.zzrOn) return shuffle(nutQs(len || 30, nu, nutCrops()));
+  const zz = buildQuizZZR(len ? Math.ceil(len / 2) : 0);
   const want = len ? Math.max(1, len - zz.length) : 30;
   return shuffle(zz.concat(nutQs(want, nu, nutCrops())));
+}
+
+/* ---------- Картки живлення (повторення за графіком, як у карток ЗЗР) ---------- */
+const NUTCARDS = [];
+NUTR.EL.forEach(e => {
+  NUTCARDS.push({ id: 'ne:' + e.s, kind: 'nel', e: e.s });
+  NUTCARDS.push({ id: 'nr:' + e.s, kind: 'nrev', e: e.s });
+  NUTR.CR.forEach(c => NUTCARDS.push({ id: 'nu:' + e.s + '|' + c.n, kind: 'nut', e: e.s, c: c.n }));
+});
+function nutIn(c){
+  if (!f.nutOn) return false;
+  if (!nutEls().some(e => e.s === c.e)) return false;
+  if (c.kind === 'nut' && !nutCrops().some(x => x.n === c.c)) return false;
+  return true;
+}
+function nutFace(c, back){
+  const e = NEL[c.e], cr = c.c ? NCR[c.c] : null;
+  if (!back) {
+    if (c.kind === 'nut') return `<span class="tag">Живлення · ${esc(cr.n)}</span><div class="big">${esc(e.n)} (${e.s})</div><div class="sub">На що впливає в цієї культури і в яких фазах найважливіший?</div>${HINT}`;
+    if (c.kind === 'nel') return `<span class="tag">Живлення · ${esc(e.g)}</span><div class="big">${esc(e.n)} (${e.s})</div><div class="sub">Яка роль елемента, як проявляється нестача, рухливий він чи ні?</div>${HINT}`;
+    return `<span class="tag">Живлення · обернена</span><div class="sub">Нестача проявляється так:</div><div class="specbox">${esc(e.lack)}</div><div class="sub"><b>Який це елемент?</b></div>${HINT}`;
+  }
+  if (c.kind === 'nut') return `<span class="tag">Живлення · ${esc(cr.n)}</span><h2 style="margin:0">${esc(e.n)} (${e.s})</h2>` + nDetail(cr, e, cr.e[e.s]) + `<p class="nmore">${esc(cr.note)}</p>`;
+  return `<span class="tag">Живлення · ${esc(e.g)}</span><h2 style="margin:0">${esc(e.n)} (${e.s})</h2>` + dlHtml([['Роль', e.role], ['Нестача', e.lack], ['Рухливість', e.mob], ['Надлишок', e.over]]);
 }
 
 /* ---------- навігація: історія + свайп «назад» (як у системних застосунках) ---------- */

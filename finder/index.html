@@ -263,6 +263,25 @@ html.rl-open,html.rl-open body{overflow:hidden;overscroll-behavior:none}
 .rlside button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--bg)}
 .rlside #rlx{background:var(--brand);border-color:var(--brand);color:var(--bg);font-size:22px}
 .rlside span{font-size:11px;color:var(--muted);font-weight:700}
+
+/* ---- Тест: згортані розділи ---- */
+.qaccs{display:grid;gap:8px;margin:8px 0 12px}
+.qacc{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.qacc.open{border-color:var(--brand)}
+.qah{display:flex;align-items:stretch}
+.qtg{flex:none;width:52px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0}
+.qtg i{width:36px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.qtg i:after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.qtg[aria-pressed="true"] i{background:var(--brand)}
+.qtg[aria-pressed="true"] i:after{transform:translateX(14px)}
+.qhd{flex:1;min-width:0;border:0;background:none;display:flex;align-items:center;gap:8px;padding:13px 14px 13px 0;text-align:left;color:var(--ink);font-size:15px}
+.qacc:not(:has(.qtg)) .qhd{padding-left:14px}
+.qhd b{font-weight:700}
+.qhd span{flex:1;min-width:0;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qhd em{font-style:normal;color:var(--muted);transition:transform .15s}
+.qacc.open .qhd em{transform:rotate(180deg)}
+.qbody{padding:2px 12px 10px;border-top:1px solid var(--line)}
+.chip.lock{opacity:.55}
 </style>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="manifest" href="manifest.webmanifest">

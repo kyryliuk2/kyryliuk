@@ -1,4 +1,4 @@
-const CACHE = 'zzr-v39';
+const CACHE = 'zzr-v42';
 const FILES = [
   './', 'index.html', 'icon-180.png',
   'trainer/', 'trainer/index.html', 'trainer/manifest.webmanifest', 'trainer/icon-180.png', 'trainer/icon-192.png', 'trainer/icon-512.png', 'trainer/icon-maskable-512.png',
