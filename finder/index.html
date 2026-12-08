@@ -1186,7 +1186,7 @@ function sFix(){
   if (!sVars(c, SS.lv).length) SS.lv = ['mid', 'high', 'low'].find(l => sVars(c, l).length);
   if (SS.vi >= sVars(c, SS.lv).length) SS.vi = 0;
 }
-const sFmt = n => (Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const sFmt = n => { const v = Math.round(n * 100) / 100, a = Math.abs(v) >= 100 ? String(Math.round(v)) : v.toFixed(2).replace(/\.?0+$/, ''); const q = a.split('.'); return q[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (q[1] ? ',' + q[1] : ''); };
 function sCalc(v){
   // рахуємо лише основні позиції (без «або»-альтернатив); насіння окремо, на 1 т
   let ga = 0, t = 0, miss = 0, n = 0; const per = [];
@@ -1205,7 +1205,7 @@ function sCalc(v){
   return { ga, t, miss, n, per };
 }
 function sPhaseHtml(ph, i, sub){
-  let h = `<section class="sph"><h3><b>${i + 1}</b><span>${esc(ph.ph)}</span>${sub > 0 ? `<em>${sFmt(sub)} ₴/га</em>` : ''}</h3>`;
+  let h = `<section class="sph"><h3><b>${i + 1}</b><span>${esc(ph.ph)}</span>${sub > 0 ? `<em>${sFmt(sub)} $/га</em>` : ''}</h3>`;
   ph.it.forEach(it => {
     h += `<div class="sit${it.alt ? ' alt' : ''}"><div class="sl"><div class="sn">${esc(it.n)}</div>` +
       (it.ai ? `<div class="sa">${esc(it.ai)}</div>` : '') + (it.sp ? `<div class="ss">${esc(it.sp)}</div>` : '') +
@@ -1216,9 +1216,9 @@ function sPhaseHtml(ph, i, sub){
 function sPriceHtml(v){
   const seen = {}, rows = [];
   v.phases.forEach(ph => ph.it.forEach(it => { if (!seen[it.n]) { seen[it.n] = 1; rows.push(it); } }));
-  return `<div class="spr"><h3>Вартість схеми</h3><p class="vhint" style="margin:0 0 6px">Введіть вашу ціну за 1 л (або 1 кг) без ПДВ. Дані зберігаються лише на цьому пристрої. Ціни у відкритих джерелах сильно різняться, тому застосунок їх не підставляє.</p>` +
+  return `<div class="spr"><h3>Вартість схеми</h3><p class="vhint" style="margin:0 0 6px">Введіть вашу ціну в доларах ($) за 1 л (або 1 кг) без ПДВ. Дані зберігаються лише на цьому пристрої. Ціни у відкритих джерелах сильно різняться, тому застосунок їх не підставляє.</p>` +
     `<label class="nbtn sec small" style="display:inline-block;cursor:pointer;margin:0 0 6px">Завантажити файл цін (.xlsx, .csv)<input type="file" id="simf" accept=".xlsx,.xlsm,.csv,.tsv,.txt,text/csv" hidden></label><div class="vhint" style="margin:0 0 6px">Файл читається лише на цьому телефоні й нікуди не надсилається. Підтягуються препарати, назви яких збігаються зі схемами.</div><div id="simp"></div>` +
-    rows.map(it => `<div class="prow"><span>${esc(it.n)}</span><input inputmode="decimal" data-pr="${esc(it.n)}" value="${esc(SS.prices[it.n] || '')}" placeholder="0" aria-label="Ціна ${esc(it.n)}"><i>₴/${esc(it.pu || 'л')}</i></div>`).join('') +
+    rows.map(it => `<div class="prow"><span>${esc(it.n)}</span><input inputmode="decimal" data-pr="${esc(it.n)}" value="${esc(SS.prices[it.n] || '')}" placeholder="0" aria-label="Ціна ${esc(it.n)}"><i>$/${esc(it.pu || 'л')}</i></div>`).join('') +
     `<div id="stot"></div><button class="nbtn sec small" id="sclr">Очистити ціни</button></div>`;
 }
 function sTotHtml(){
@@ -1226,8 +1226,8 @@ function sTotHtml(){
   if (!r.n) return '';
   let h = `<div class="stot">`;
   if (r.ga > 0 || r.t > 0) {
-    if (r.ga > 0) h += `Препарати: <b>${sFmt(r.ga)} ₴/га</b>`;
-    if (r.t > 0) h += (r.ga > 0 ? '<br>' : '') + `Протруювання: <b>${sFmt(r.t)} ₴ на 1 т насіння</b>`;
+    if (r.ga > 0) h += `Препарати: <b>${sFmt(r.ga)} $/га</b>`;
+    if (r.t > 0) h += (r.ga > 0 ? '<br>' : '') + `Протруювання: <b>${sFmt(r.t)} $ на 1 т насіння</b>`;
     if (r.miss) h += `<br><span style="color:var(--muted)">Без ціни ${r.miss} із ${r.n} позицій, тому сума неповна.</span>`;
   } else h += `<span style="color:var(--muted)">Введіть ціни, щоб побачити вартість.</span>`;
   h += `</div>`;
@@ -1235,7 +1235,7 @@ function sTotHtml(){
   if (r.ga > 0) {
     h += `<div class="sdif">` + SLV.filter(l => sVars(c, l[0]).length).map(l => {
       const x = sCalc(sVars(c, l[0])[0]);
-      return `<div class="${l[0] === SS.lv ? 'on' : ''}"><span>${l[1]}</span><span>${x.ga > 0 ? sFmt(x.ga) + ' ₴/га' : '—'}${x.miss ? ' *' : ''}</span></div>`;
+      return `<div class="${l[0] === SS.lv ? 'on' : ''}"><span>${l[1]}</span><span>${x.ga > 0 ? sFmt(x.ga) + ' $/га' : '—'}${x.miss ? ' *' : ''}</span></div>`;
     }).join('') + `</div><p class="vhint">* без ціни частини позицій. Для порівняння рівнів введіть ціни всіх препаратів.</p>`;
   }
   return h;
@@ -1396,7 +1396,7 @@ function sImpHtml(){
     `<div class="prow" style="border:0;padding:8px 0 2px"><span>Колонка з ціною</span><select id="simc" style="max-width:55%;border:1px solid var(--line);border-radius:10px;padding:7px;background:var(--bg);color:var(--ink)">${a.cols.map(c => `<option value="${c.ci}" ${c.ci === sel ? 'selected' : ''}>${esc(c.label)} (${c.n})</option>`).join('')}</select></div>` +
     `<div class="prow" style="border:0;padding:2px 0"><span>Ціна у файлі</span><select id="simm" style="max-width:55%;border:1px solid var(--line);border-radius:10px;padding:7px;background:var(--bg);color:var(--ink)"><option value="unit" ${a.mode !== 'pack' ? 'selected' : ''}>за 1 л / 1 кг</option><option value="pack" ${a.mode === 'pack' ? 'selected' : ''}>за тару (об’єм із назви)</option></select></div>` +
     `<label class="prow" style="border:0;padding:2px 0"><span>У файлі ціни з ПДВ 20 %: відняти</span><input type="checkbox" id="simv" ${a.vat ? 'checked' : ''} style="width:22px;height:22px"></label>` +
-    `<div class="vhint" style="margin:6px 0">Приклад: ` + names.slice(0, 4).map(n => esc(n) + ' ' + String(r.out[n]).replace('.', ',') + ' ₴').join(', ') + (names.length > 4 ? '…' : '') + `</div>` +
+    `<div class="vhint" style="margin:6px 0">Приклад: ` + names.slice(0, 4).map(n => esc(n) + ' ' + String(r.out[n]).replace('.', ',') + ' $').join(', ') + (names.length > 4 ? '…' : '') + `</div>` +
     (r.skipped.length ? `<div class="vhint" style="margin:0 0 6px">Без розфасовки в рядку пропущено: ${esc(r.skipped.join(', '))}.</div>` : '') +
     `<button class="nbtn small" id="sima" ${names.length ? '' : 'disabled'}>Підставити ціни (${names.length})</button></div>`;
 }
