@@ -709,7 +709,7 @@ function counts(cards){
     if (s.b >= 4) learned++; if (s.m > 0) mist++; mastery += Math.min(5, s.b||0) / 5; });
   return { nw, due, seen, learned, mist, total: cards.length, mastery: cards.length ? mastery / cards.length : 0 };
 }
-const overallPct = () => Math.round(100 * counts(ALLCARDS).mastery);
+const overallPct = () => Math.round(100 * counts(ALLCARDS.concat(NUTCARDS)).mastery);
 const pctText = x => (x > 0 && x < 10) ? (Math.round(x*10)/10).toString().replace('.', ',') + '%' : Math.round(x) + '%';
 const levelOf = pct => { let l = 0; LEVELS.forEach((x,i) => { if (pct >= x[0]) l = i; }); return l; };
 function inText(ms){
@@ -1578,12 +1578,12 @@ function ringSvg(pct, seen){
 }
 function viewStats(){
   const v = $('#view');
-  const all = counts(ALLCARDS), raw = all.mastery * 100, pct = Math.round(raw), L = levelOf(raw), seenPct = 100 * all.seen / Math.max(1, all.total);
+  const all = counts(ALLCARDS.concat(NUTCARDS)), raw = all.mastery * 100, pct = Math.round(raw), L = levelOf(raw), seenPct = 100 * all.seen / Math.max(1, all.total), seenR = Math.round(seenPct);
   const next = LEVELS[L + 1];
   const bars = CATS.map(c => {
     const cs = counts(ALLCARDS.filter(x => catOf(x.p) === c)); if (!cs.total) return '';
     return `<div class="bar"><span>${c}</span><span class="trk two"><i class="seen" style="width:${pctOf(cs.seen, cs.total)}%"></i><i style="width:${Math.round(cs.mastery*100)}%"></i></span><span>${Math.round(cs.mastery*100)}%</span></div>`;
-  }).join('');
+  }).join('') + nutBarHtml();
   const qa = S.qs.a, qc = S.qs.c;
   const types = Object.keys(FMT_LABEL).map(t => { const x = S.qtype[t]; return x && x.a ? `<div class="bar"><span>${FMT_LABEL[t]}</span><span class="trk"><i style="width:${pctOf(x.c, x.a)}%"></i></span><span>${pctOf(x.c, x.a)}%</span></div>` : ''; }).join('');
   const days = []; for (let i = 13; i >= 0; i--){ const d = new Date(Date.now() - i*DAY), k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); days.push([k, S.daily[k]||0, d.getDate()]); }
@@ -1592,10 +1592,10 @@ function viewStats(){
   const weak = Object.entries(S.weak).sort((a,b) => b[1]-a[1]).slice(0,8);
   const active = Object.keys(S.daily).length;
   v.innerHTML = `<div class="panel hero">
-      <div class="ringwrap">${ringSvg(raw, seenPct)}<div class="rtxt"><b ${raw >= 10 ? `data-count="${pct}" data-suf="%">0` : '>' + pctText(raw)}</b><span>загальний прогрес</span></div></div>
+      <div class="ringwrap">${ringSvg(seenPct, 0)}<div class="rtxt"><b ${seenPct >= 10 ? `data-count="${seenR}" data-suf="%">0` : '>' + pctText(seenPct)}</b><span>загальний прогрес</span></div></div>
       <div class="herotxt"><div class="lvl">${LEVELS[L][1]}</div>
         <p class="muted small" style="margin:4px 0 0">${next ? 'До рівня «' + next[1] + '»: ще ' + Math.max(1, Math.ceil(next[0] - raw)) + '%.' : 'Найвищий рівень досягнуто.'}</p>
-        <p class="muted small" style="margin:6px 0 0">Суцільна дуга: наскільки добре засвоєно картки. Світла: скільки карток уже пройдено (${all.seen} з ${all.total}).</p></div></div>
+        <p class="muted small" style="margin:6px 0 0">Дуга показує, скільки карток уже пройдено: ${all.seen} з ${all.total} (разом із живленням).</p><div class="small" style="margin:10px 0 4px"><b>Якість засвоєння: ${pctText(raw)}</b></div><div class="meter" title="Наскільки добре вивчено пройдені картки"><i style="width:${Math.round(raw)}%"></i></div><p class="muted small" style="margin:4px 0 0">Рівень залежить від засвоєння.</p></div></div>
     <button class="goal" id="goal" type="button" style="margin-top:0"></button>
     <div class="stats s4">
       <div class="stat"><b data-count="${all.seen}">0</b><span>пройдено з ${all.total}</span></div>
@@ -1642,7 +1642,7 @@ function updateGoal(){
 }
 document.addEventListener('click', e => { if (!e.target.closest('#goal')) return; play('tap'); goalN = GOALS[(GOALS.indexOf(goalN) + 1) % GOALS.length]; try { localStorage.setItem('defenda-goal', String(goalN)); } catch(e){} goalPrev = null; updateGoal(); });
 function updateHeader(){
-  const cs = counts(ALLCARDS), raw = cs.mastery * 100, L = levelOf(raw), seen = 100 * cs.seen / Math.max(1, cs.total);
+  const cs = counts(ALLCARDS.concat(NUTCARDS)), raw = cs.mastery * 100, L = levelOf(raw), seen = 100 * cs.seen / Math.max(1, cs.total);
   updateGoal();
   checkAch();
   if (S.lvl < 0) S.lvl = L;
@@ -1786,14 +1786,14 @@ function openRuler(){
     const tick = (x1, y1, x2, y2, w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
     ctx.font = '700 15px Onest, system-ui, sans-serif';
     // праворуч: сантиметри (вертикально)
-    for (let i = 0; i * mm <= H; i++) { const y = i * mm + .5, big = i % 10 === 0, half = i % 5 === 0; tick(W, y, W - (big ? 30 : half ? 21 : 12), y, big ? 1.6 : 1);
+    for (let i = 0; i * mm <= H; i++) { const y = H - i * mm - .5, big = i % 10 === 0, half = i % 5 === 0; tick(W, y, W - (big ? 30 : half ? 21 : 12), y, big ? 1.6 : 1);
       if (big && i) { ctx.textAlign = 'right'; ctx.fillText(String(i / 10), W - 36, y); } }
     // зверху: сантиметри (горизонтально)
-    for (let i = 0; i * mm <= W; i++) { const x = i * mm + .5, big = i % 10 === 0, half = i % 5 === 0; tick(x, 0, x, big ? 30 : half ? 21 : 12, big ? 1.6 : 1);
+    for (let i = 0; i * mm <= W; i++) { const x = W - i * mm - .5, big = i % 10 === 0, half = i % 5 === 0; tick(x, 0, x, big ? 30 : half ? 21 : 12, big ? 1.6 : 1);
       if (big && i) { ctx.textAlign = 'center'; ctx.fillText(String(i / 10), x, 42); } }
     // ліворуч: дюйми
     ctx.strokeStyle = mut; ctx.fillStyle = mut;
-    for (let i = 0; i * inch / 16 <= H; i++) { const y = i * inch / 16 + .5, l = i % 16 === 0 ? 30 : i % 8 === 0 ? 24 : i % 4 === 0 ? 17 : i % 2 === 0 ? 12 : 8; tick(0, y, l, y, i % 16 === 0 ? 1.6 : 1);
+    for (let i = 0; i * inch / 16 <= H; i++) { const y = H - i * inch / 16 - .5, l = i % 16 === 0 ? 30 : i % 8 === 0 ? 24 : i % 4 === 0 ? 17 : i % 2 === 0 ? 12 : 8; tick(0, y, l, y, i % 16 === 0 ? 1.6 : 1);
       if (i % 16 === 0 && i) { ctx.textAlign = 'left'; ctx.fillText(String(i / 16) + '″', 36, y); } }
     ctx.fillStyle = mut; ctx.font = '600 11px Onest, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('см', W - 36, 10); ctx.textAlign = 'left'; ctx.fillText('дюйми', 36, 10);
     // картка для калібрування
@@ -1803,7 +1803,7 @@ function openRuler(){
     if (RL.mx != null) { ctx.strokeStyle = br; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, RL.my); ctx.lineTo(W, RL.my); ctx.moveTo(RL.mx, 0); ctx.lineTo(RL.mx, H); ctx.stroke();
       ctx.fillStyle = br; ctx.beginPath(); ctx.arc(RL.mx, RL.my, 5, 0, 7); ctx.fill();
       const fx = n => (n / cm).toFixed(1).replace('.', ',');
-      const txt = 'вис. ' + fx(RL.my) + ' см · шир. ' + fx(RL.mx) + ' см';
+      const txt = 'вис. ' + fx(H - RL.my) + ' см · шир. ' + fx(W - RL.mx) + ' см';
       ctx.font = '700 15px Onest, system-ui, sans-serif'; const tw = ctx.measureText(txt).width + 20, bx = Math.min(Math.max(8, RL.mx - tw / 2), W - tw - 8), by = RL.my > 120 ? RL.my - 40 : RL.my + 16;
       ctx.fillStyle = br; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, tw, 28, 8); else ctx.rect(bx, by, tw, 28); ctx.fill();
       ctx.fillStyle = bg; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 10, by + 14); }
@@ -2362,6 +2362,11 @@ function nutFace(c, back){
   }
   if (c.kind === 'nut') return `<span class="tag">Живлення · ${esc(cr.n)}</span><h2 style="margin:0">${esc(e.n)} (${e.s})</h2>` + nDetail(cr, e, cr.e[e.s]) + `<p class="nmore">${esc(cr.note)}</p>`;
   return `<span class="tag">Живлення · ${esc(e.g)}</span><h2 style="margin:0">${esc(e.n)} (${e.s})</h2>` + dlHtml([['Роль', e.role], ['Нестача', e.lack], ['Рухливість', e.mob], ['Надлишок', e.over]]);
+}
+
+function nutBarHtml(){
+  const cs = counts(NUTCARDS); if (!cs.total) return '';
+  return `<div class="bar"><span>Живлення</span><span class="trk two"><i class="seen" style="width:${pctOf(cs.seen, cs.total)}%"></i><i style="width:${Math.round(cs.mastery * 100)}%"></i></span><span>${Math.round(cs.mastery * 100)}%</span></div>`;
 }
 
 /* ---------- навігація: історія + свайп «назад» (як у системних застосунках) ---------- */

@@ -1023,14 +1023,14 @@ function openRuler(){
     const tick = (x1, y1, x2, y2, w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
     ctx.font = '700 15px Onest, system-ui, sans-serif';
     // праворуч: сантиметри (вертикально)
-    for (let i = 0; i * mm <= H; i++) { const y = i * mm + .5, big = i % 10 === 0, half = i % 5 === 0; tick(W, y, W - (big ? 30 : half ? 21 : 12), y, big ? 1.6 : 1);
+    for (let i = 0; i * mm <= H; i++) { const y = H - i * mm - .5, big = i % 10 === 0, half = i % 5 === 0; tick(W, y, W - (big ? 30 : half ? 21 : 12), y, big ? 1.6 : 1);
       if (big && i) { ctx.textAlign = 'right'; ctx.fillText(String(i / 10), W - 36, y); } }
     // зверху: сантиметри (горизонтально)
-    for (let i = 0; i * mm <= W; i++) { const x = i * mm + .5, big = i % 10 === 0, half = i % 5 === 0; tick(x, 0, x, big ? 30 : half ? 21 : 12, big ? 1.6 : 1);
+    for (let i = 0; i * mm <= W; i++) { const x = W - i * mm - .5, big = i % 10 === 0, half = i % 5 === 0; tick(x, 0, x, big ? 30 : half ? 21 : 12, big ? 1.6 : 1);
       if (big && i) { ctx.textAlign = 'center'; ctx.fillText(String(i / 10), x, 42); } }
     // ліворуч: дюйми
     ctx.strokeStyle = mut; ctx.fillStyle = mut;
-    for (let i = 0; i * inch / 16 <= H; i++) { const y = i * inch / 16 + .5, l = i % 16 === 0 ? 30 : i % 8 === 0 ? 24 : i % 4 === 0 ? 17 : i % 2 === 0 ? 12 : 8; tick(0, y, l, y, i % 16 === 0 ? 1.6 : 1);
+    for (let i = 0; i * inch / 16 <= H; i++) { const y = H - i * inch / 16 - .5, l = i % 16 === 0 ? 30 : i % 8 === 0 ? 24 : i % 4 === 0 ? 17 : i % 2 === 0 ? 12 : 8; tick(0, y, l, y, i % 16 === 0 ? 1.6 : 1);
       if (i % 16 === 0 && i) { ctx.textAlign = 'left'; ctx.fillText(String(i / 16) + '″', 36, y); } }
     ctx.fillStyle = mut; ctx.font = '600 11px Onest, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('см', W - 36, 10); ctx.textAlign = 'left'; ctx.fillText('дюйми', 36, 10);
     // картка для калібрування
@@ -1040,7 +1040,7 @@ function openRuler(){
     if (RL.mx != null) { ctx.strokeStyle = br; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, RL.my); ctx.lineTo(W, RL.my); ctx.moveTo(RL.mx, 0); ctx.lineTo(RL.mx, H); ctx.stroke();
       ctx.fillStyle = br; ctx.beginPath(); ctx.arc(RL.mx, RL.my, 5, 0, 7); ctx.fill();
       const fx = n => (n / cm).toFixed(1).replace('.', ',');
-      const txt = 'вис. ' + fx(RL.my) + ' см · шир. ' + fx(RL.mx) + ' см';
+      const txt = 'вис. ' + fx(H - RL.my) + ' см · шир. ' + fx(W - RL.mx) + ' см';
       ctx.font = '700 15px Onest, system-ui, sans-serif'; const tw = ctx.measureText(txt).width + 20, bx = Math.min(Math.max(8, RL.mx - tw / 2), W - tw - 8), by = RL.my > 120 ? RL.my - 40 : RL.my + 16;
       ctx.fillStyle = br; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, tw, 28, 8); else ctx.rect(bx, by, tw, 28); ctx.fill();
       ctx.fillStyle = bg; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 10, by + 14); }
