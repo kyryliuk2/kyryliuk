@@ -443,20 +443,14 @@ header.top .ttl h1{flex:none}
 html.rl-open,html.rl-open body{overflow:hidden;overscroll-behavior:none}
 #rlr{position:fixed;inset:0;z-index:9999;background:var(--bg);touch-action:none;-webkit-user-select:none;user-select:none}
 #rlr canvas{display:block;touch-action:none}
-.rlbar{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:calc(100% - 96px);max-width:440px;padding:0 0 calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
-.rlrow{display:flex;gap:6px;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 4px 18px rgba(15,30,58,.18);pointer-events:auto;flex-wrap:wrap}
-.rlrow button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 12px;font-size:15px;font-weight:700;min-width:40px}
-.rlrow button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--bg)}
-.rlrow #rlx{background:var(--brand);color:var(--bg);border-color:var(--brand)}
-.rlrow span{font-size:12.5px;color:var(--muted);font-weight:600;min-width:74px;text-align:center}
-.rlhint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.35;background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:10px;padding:4px 6px}
-.vbar .rbtn{background:var(--tint);color:var(--brand)}
-.search .rbtn{position:absolute;right:70px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--brand);border-radius:50%;display:flex;align-items:center;justify-content:center}
-.search .rbtn svg{width:21px;height:21px}
-.search input{padding-right:108px}
-.rlrow select{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 10px;font-size:14px;font-weight:600}
+#rlmod{position:absolute;top:calc(env(safe-area-inset-top) + 52px);left:50%;transform:translateX(-50%);width:min(250px,calc(100% - 150px));border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:600;box-shadow:0 2px 10px rgba(15,30,58,.12)}
+.rlside{position:absolute;left:64px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 2px 12px rgba(15,30,58,.16)}
+.rlside button{width:38px;height:38px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;font-size:18px;font-weight:700;line-height:1;padding:0}
+.rlside button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--bg)}
+.rlside #rlx{background:var(--brand);border-color:var(--brand);color:var(--bg);font-size:22px}
+.rlside span{font-size:11px;color:var(--muted);font-weight:700}
 
-nav.tabs button{font-size:9.5px;padding:8px 0 9px}
+nav.tabs button{font-size:8.5px;padding:8px 0 9px;letter-spacing:-.1px}
 nav.tabs button .ti{width:21px;height:21px}
 </style>
 <link rel="stylesheet" href="../fonts/fonts.css">
@@ -486,6 +480,7 @@ nav.tabs button .ti{width:21px;height:21px}
     <button role="tab" data-tab="table" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 10h18M9 4.5v15"/></svg><span>Таблиця</span></button>
     <button role="tab" data-tab="nutr" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-4.2-2.6-6.6-7-6.8.1 4.4 2.6 6.8 7 6.8z"/><path d="M12 15c0-3.4 2.2-5.6 7-5.8-.1 3.9-2.4 5.8-7 5.8z"/></svg><span>Живлення</span></button>
     <button role="tab" data-tab="sch" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span>Схеми</span></button>
+    <button role="tab" data-tab="ruler" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.5" transform="rotate(-45 12 12)"/><path d="M8.2 12.4l1.6 1.6M10.9 9.7l1.6 1.6M13.6 7l1.6 1.6"/></svg><span>Лінійка</span></button>
     <button role="tab" data-tab="stats" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg><span>Прогрес</span></button>
     <button role="tab" data-tab="ref" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6"/></svg><span>Довідник</span></button>
   </nav>
@@ -1646,7 +1641,7 @@ function settingsOpen(on){ $('#settings').hidden = !on; $('#gear').setAttribute(
 $('#gear').onclick = () => { play('tap'); settingsOpen($('#settings').hidden); };
 document.addEventListener('click', e => { if (!document.body.contains(e.target)) return; if (!$('#settings').hidden && !e.target.closest('#settings') && !e.target.closest('#gear')) settingsOpen(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').hidden){ settingsOpen(false); $('#gear').focus(); } });
-document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { play('tap'); go(b.dataset.tab); });
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { play('tap'); if (b.dataset.tab === 'ruler') { openRuler(); return; } go(b.dataset.tab); });
 document.addEventListener('keydown', e => {
   if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (tab === 'cards' && sess && sess.queue.length){
@@ -1728,26 +1723,32 @@ function viewNutr(v){
   if (typeof nutrQuizBind === 'function' && NS.mode === 'quiz') nutrQuizBind(v);
 }
 
-/* ---------- Екранна лінійка (iPhone 14 Pro: 460 ppi / 3 = 153,33 pt/дюйм → 60,37 пкс на см) ---------- */
+/* ---------- Екранна лінійка: сантиметри праворуч, дюйми ліворуч, модель iPhone ---------- */
 const RULER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.5" transform="rotate(-45 12 12)"/><path d="M8.2 12.4l1.6 1.6M10.9 9.7l1.6 1.6M13.6 7l1.6 1.6"/></svg>';
-/* пт на дюйм екрана = ppi / масштаб; модель визначає фізичний розмір css-пікселя */
+/* пт на дюйм екрана = ppi / масштаб (460/3 = 153,33; 458/3 = 152,67; 476/3 = 158,67) */
 const RL_MODELS = [
-  ['iPhone 17, 17 Pro, 17 Pro Max, Air (орієнтовно)', 153.33], ['iPhone 16, 16 Plus, 16 Pro, 16 Pro Max, 16e', 153.33], ['iPhone 15, 15 Plus, 15 Pro, 15 Pro Max', 153.33],
-  ['iPhone 14, 14 Pro, 14 Pro Max', 153.33], ['iPhone 14 Plus', 152.67], ['iPhone 13, 13 Pro', 153.33], ['iPhone 13 Pro Max', 152.67], ['iPhone 13 mini', 158.67]
+  ['iPhone 17 Pro Max', 153.33], ['iPhone 17 Pro', 153.33], ['iPhone Air', 153.33], ['iPhone 17', 153.33],
+  ['iPhone 16 Pro Max', 153.33], ['iPhone 16 Pro', 153.33], ['iPhone 16 Plus', 153.33], ['iPhone 16', 153.33], ['iPhone 16e', 153.33],
+  ['iPhone 15 Pro Max', 153.33], ['iPhone 15 Pro', 153.33], ['iPhone 15 Plus', 153.33], ['iPhone 15', 153.33],
+  ['iPhone 14 Pro Max', 153.33], ['iPhone 14 Pro', 153.33], ['iPhone 14 Plus', 152.67], ['iPhone 14', 153.33],
+  ['iPhone 13 Pro Max', 152.67], ['iPhone 13 Pro', 153.33], ['iPhone 13', 153.33], ['iPhone 13 mini', 158.67]
 ];
-const RL_BY_SIZE = { '393x852': 3, '390x844': 5, '430x932': 2, '428x926': 4, '375x812': 7, '402x874': 1, '440x956': 1, '420x912': 0 };
-const RL = { model: 3, pxcm: 60.37, card: false, mx: null, my: null };
+const RL_BY_SIZE = { '440x956': 'iPhone 17 Pro Max', '402x874': 'iPhone 17 Pro', '420x912': 'iPhone Air', '430x932': 'iPhone 14 Pro Max', '393x852': 'iPhone 14 Pro', '390x844': 'iPhone 14', '428x926': 'iPhone 14 Plus', '375x812': 'iPhone 13 mini' };
+const RL = { model: 'iPhone 14 Pro', pxcm: 153.33 / 2.54, card: false, mx: null, my: null };
+const rlPt = n => (RL_MODELS.find(m => m[0] === n) || RL_MODELS[14])[1];
 (function(){
   const k = Math.min(screen.width, screen.height) + 'x' + Math.max(screen.width, screen.height);
-  if (RL_BY_SIZE[k] != null) RL.model = RL_BY_SIZE[k];
-  try { const m = localStorage.getItem('zzr-ruler-m'); if (m != null && RL_MODELS[+m]) RL.model = +m; } catch (e) {}
-  RL.pxcm = RL_MODELS[RL.model][1] / 2.54;
-  try { const s = parseFloat(localStorage.getItem('zzr-ruler')); if (s > 30 && s < 120) RL.pxcm = s; } catch (e) {}
+  if (RL_BY_SIZE[k]) RL.model = RL_BY_SIZE[k];
+  try { const m = localStorage.getItem('zzr-ruler-model'); if (m && RL_MODELS.some(x => x[0] === m)) RL.model = m; } catch (e) {}
+  RL.pxcm = rlPt(RL.model) / 2.54;
+  try { const s = parseFloat(localStorage.getItem('zzr-ruler-cal')); if (s > 30 && s < 120) RL.pxcm = s; } catch (e) {}
 })();
 function openRuler(){
   if ($('#rlr')) return;
   const el = document.createElement('div'); el.id = 'rlr';
-  el.innerHTML = '<canvas id="rlc"></canvas><div class="rlbar"><div class="rlrow"><select id="rlmod" aria-label="Модель iPhone">'+RL_MODELS.map((m,i)=>'<option value="'+i+'">'+m[0]+'</option>').join('')+'</select></div><div class="rlrow" style="margin-top:6px"><button id="rlm" aria-label="Менше">−</button><span id="rlv"></span><button id="rlp" aria-label="Більше">+</button><button id="rlcd" aria-pressed="false">Картка</button><button id="rlx">Закрити</button></div><div class="rlhint" id="rlh"></div></div>';
+  el.innerHTML = '<canvas id="rlc"></canvas>' +
+    '<select id="rlmod" aria-label="Модель iPhone">' + RL_MODELS.map(m => '<option value="' + m[0] + '">' + m[0] + '</option>').join('') + '</select>' +
+    '<div class="rlside"><button id="rlp" aria-label="Більше">+</button><span id="rlv"></span><button id="rlm" aria-label="Менше">−</button><button id="rlcd" aria-pressed="false" aria-label="Картка для калібрування" title="Картка 85,6 × 54 мм">▭</button><button id="rlx" aria-label="Закрити">×</button></div>';
   document.body.appendChild(el); document.documentElement.classList.add('rl-open');
   const cv = $('#rlc', el), ctx = cv.getContext('2d');
   const cs = getComputedStyle(document.documentElement);
@@ -1756,40 +1757,39 @@ function openRuler(){
     const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const ink = col('--ink') || '#102', mut = col('--muted') || '#666', br = col('--brand') || '#0a5', bg = col('--bg') || '#fff', sf = col('--surface') || '#fff';
+    const ink = col('--ink') || '#102', mut = col('--muted') || '#666', br = col('--brand') || '#0a5', bg = col('--bg') || '#fff';
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     const cm = RL.pxcm, mm = cm / 10, inch = cm * 2.54;
     ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1; ctx.textBaseline = 'middle';
     const tick = (x1, y1, x2, y2, w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
     ctx.font = '700 15px Onest, system-ui, sans-serif';
-    // ліворуч: сантиметри (вертикально)
-    for (let i = 0; i * mm <= H; i++) { const y = i * mm + .5, big = i % 10 === 0, half = i % 5 === 0; tick(0, y, big ? 30 : half ? 21 : 12, y, big ? 1.6 : 1);
-      if (big && i) { ctx.textAlign = 'left'; ctx.fillText(String(i / 10), 36, y); } }
+    // праворуч: сантиметри (вертикально)
+    for (let i = 0; i * mm <= H; i++) { const y = i * mm + .5, big = i % 10 === 0, half = i % 5 === 0; tick(W, y, W - (big ? 30 : half ? 21 : 12), y, big ? 1.6 : 1);
+      if (big && i) { ctx.textAlign = 'right'; ctx.fillText(String(i / 10), W - 36, y); } }
     // зверху: сантиметри (горизонтально)
     for (let i = 0; i * mm <= W; i++) { const x = i * mm + .5, big = i % 10 === 0, half = i % 5 === 0; tick(x, 0, x, big ? 30 : half ? 21 : 12, big ? 1.6 : 1);
       if (big && i) { ctx.textAlign = 'center'; ctx.fillText(String(i / 10), x, 42); } }
-    // праворуч: дюйми
+    // ліворуч: дюйми
     ctx.strokeStyle = mut; ctx.fillStyle = mut;
-    for (let i = 0; i * inch / 16 <= H; i++) { const y = i * inch / 16 + .5, l = i % 16 === 0 ? 30 : i % 8 === 0 ? 24 : i % 4 === 0 ? 17 : i % 2 === 0 ? 12 : 8; tick(W, y, W - l, y, i % 16 === 0 ? 1.6 : 1);
-      if (i % 16 === 0 && i) { ctx.textAlign = 'right'; ctx.fillText(String(i / 16) + '″', W - 36, y); } }
-    ctx.fillStyle = mut; ctx.font = '600 11px Onest, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('см', 36, 10); ctx.textAlign = 'right'; ctx.fillText('дюйми', W - 36, 10);
+    for (let i = 0; i * inch / 16 <= H; i++) { const y = i * inch / 16 + .5, l = i % 16 === 0 ? 30 : i % 8 === 0 ? 24 : i % 4 === 0 ? 17 : i % 2 === 0 ? 12 : 8; tick(0, y, l, y, i % 16 === 0 ? 1.6 : 1);
+      if (i % 16 === 0 && i) { ctx.textAlign = 'left'; ctx.fillText(String(i / 16) + '″', 36, y); } }
+    ctx.fillStyle = mut; ctx.font = '600 11px Onest, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('см', W - 36, 10); ctx.textAlign = 'left'; ctx.fillText('дюйми', 36, 10);
     // картка для калібрування
     if (RL.card) { const w = 85.6 * mm, h = 53.98 * mm, x = (W - w) / 2, y = (H - h) / 2; ctx.strokeStyle = br; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
-      ctx.fillStyle = br; ctx.textAlign = 'center'; ctx.font = '600 13px Onest, system-ui, sans-serif'; ctx.fillText('Прикладіть банківську картку 85,6 × 54 мм', W / 2, y + h / 2 - 8); ctx.fillText('Підганяйте − / + до збігу країв', W / 2, y + h / 2 + 10); }
+      ctx.fillStyle = br; ctx.textAlign = 'center'; ctx.font = '600 13px Onest, system-ui, sans-serif'; ctx.fillText('Прикладіть банківську картку 85,6 × 54 мм', W / 2, y + h / 2); }
     // маркер виміру
     if (RL.mx != null) { ctx.strokeStyle = br; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, RL.my); ctx.lineTo(W, RL.my); ctx.moveTo(RL.mx, 0); ctx.lineTo(RL.mx, H); ctx.stroke();
       ctx.fillStyle = br; ctx.beginPath(); ctx.arc(RL.mx, RL.my, 5, 0, 7); ctx.fill();
       const fx = n => (n / cm).toFixed(1).replace('.', ',');
       const txt = 'вис. ' + fx(RL.my) + ' см · шир. ' + fx(RL.mx) + ' см';
-      ctx.font = '700 15px Onest, system-ui, sans-serif'; const tw = ctx.measureText(txt).width + 20, bx = Math.min(Math.max(8, RL.mx - tw / 2), W - tw - 8), by = RL.my > 90 ? RL.my - 40 : RL.my + 16;
-      ctx.fillStyle = br; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, tw, 28, 8) : ctx.rect(bx, by, tw, 28); ctx.fill();
+      ctx.font = '700 15px Onest, system-ui, sans-serif'; const tw = ctx.measureText(txt).width + 20, bx = Math.min(Math.max(8, RL.mx - tw / 2), W - tw - 8), by = RL.my > 120 ? RL.my - 40 : RL.my + 16;
+      ctx.fillStyle = br; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, tw, 28, 8); else ctx.rect(bx, by, tw, 28); ctx.fill();
       ctx.fillStyle = bg; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 10, by + 14); }
-    $('#rlv', el).textContent = RL.pxcm.toFixed(2).replace('.', ',') + ' пкс/см';
-    $('#rlh', el).textContent = RL.mx == null ? 'Торкніться екрана, щоб поставити позначку, і перетягніть до верхівки рослини. Якщо відкриваєте в Safari, нуль шкали починається під панеллю браузера, тому для точності запускайте з іконки на головному екрані.' : 'Позначку можна перетягувати. Точність залежить від калібрування: звірте 10 см з реальною лінійкою.';
+    $('#rlv', el).textContent = RL.pxcm.toFixed(1).replace('.', ',');
   }
-  const setCal = (v, noSave) => { RL.pxcm = Math.max(30, Math.min(119, +v.toFixed(2))); if (!noSave) { try { localStorage.setItem('zzr-ruler', String(RL.pxcm)); } catch (e) {} } draw(); };
-  const sel = $('#rlmod', el); sel.value = String(RL.model);
-  sel.onchange = () => { RL.model = +sel.value; try { localStorage.setItem('zzr-ruler-m', String(RL.model)); localStorage.removeItem('zzr-ruler'); } catch (e) {} setCal(RL_MODELS[RL.model][1] / 2.54, true); };
+  const setCal = (v, noSave) => { RL.pxcm = Math.max(30, Math.min(119, +v.toFixed(2))); if (!noSave) { try { localStorage.setItem('zzr-ruler-cal', String(RL.pxcm)); } catch (e) {} } draw(); };
+  const sel = $('#rlmod', el); sel.value = RL.model;
+  sel.onchange = () => { RL.model = sel.value; try { localStorage.setItem('zzr-ruler-model', RL.model); localStorage.removeItem('zzr-ruler-cal'); } catch (e) {} setCal(rlPt(RL.model) / 2.54, true); };
   $('#rlm', el).onclick = () => setCal(RL.pxcm - .15);
   $('#rlp', el).onclick = () => setCal(RL.pxcm + .15);
   $('#rlcd', el).onclick = e => { RL.card = !RL.card; e.currentTarget.setAttribute('aria-pressed', String(RL.card)); draw(); };
@@ -1881,7 +1881,7 @@ function vListen(btn, cb, hint){
   try { rec.start(); } catch (e) { btn.classList.remove('on'); VR = null; }
 }
 function vBarHtml(){
-  return `<div class="vbar"><input id="vq" type="text" inputmode="text" enterkeyhint="search" autocomplete="off" placeholder="Наприклад: калій соняшник 6–8 листків" value="${esc(NS.vtext || '')}" aria-label="Запитання про живлення"><button id="vmic" aria-label="Голосовий запит" title="Голосовий запит">${VMIC}</button><button class="rbtn" id="vrul" aria-label="Лінійка" title="Лінійка" style="background:var(--tint);color:var(--brand)">${RULER_ICON}</button></div><p class="vhint" id="vhint"></p>` + (NS.vres ? vAnswer(NS.vres) : '');
+  return `<div class="vbar"><input id="vq" type="text" inputmode="text" enterkeyhint="search" autocomplete="off" placeholder="Наприклад: калій соняшник 6–8 листків" value="${esc(NS.vtext || '')}" aria-label="Запитання про живлення"><button id="vmic" aria-label="Голосовий запит" title="Голосовий запит">${VMIC}</button></div><p class="vhint" id="vhint"></p>` + (NS.vres ? vAnswer(NS.vres) : '');
 }
 function vRun(text){
   NS.vtext = text; const r = vParse(text); NS.vres = r;
@@ -1894,7 +1894,6 @@ function vBind(v){
   if (!inp) return;
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (inp.value.trim()) vRun(inp.value.trim()); } };
   const m = $('#vmic', v); if (m) m.onclick = () => vListen(m, t => vRun(t), hint);
-  const rb = $('#vrul', v); if (rb) rb.onclick = openRuler;
   const x = $('#vx', v); if (x) x.onclick = () => { NS.vres = null; NS.vtext = ''; nRerender(false); };
 }
 
@@ -1943,6 +1942,7 @@ function sPriceHtml(v){
   const seen = {}, rows = [];
   v.phases.forEach(ph => ph.it.forEach(it => { if (!seen[it.n]) { seen[it.n] = 1; rows.push(it); } }));
   return `<div class="spr"><h3>Вартість схеми</h3><p class="vhint" style="margin:0 0 6px">Введіть вашу ціну за 1 л (або 1 кг) без ПДВ. Дані зберігаються лише на цьому пристрої. Ціни у відкритих джерелах сильно різняться, тому застосунок їх не підставляє.</p>` +
+    `<label class="nbtn sec small" style="display:inline-block;cursor:pointer;margin:0 0 6px">Завантажити файл цін (.xlsx, .csv)<input type="file" id="simf" accept=".xlsx,.xlsm,.csv,.tsv,.txt,text/csv" hidden></label><div class="vhint" style="margin:0 0 6px">Файл читається лише на цьому телефоні й нікуди не надсилається. Підтягуються препарати, назви яких збігаються зі схемами.</div><div id="simp"></div>` +
     rows.map(it => `<div class="prow"><span>${esc(it.n)}</span><input inputmode="decimal" data-pr="${esc(it.n)}" value="${esc(SS.prices[it.n] || '')}" placeholder="0" aria-label="Ціна ${esc(it.n)}"><i>₴/${esc(it.pu || 'л')}</i></div>`).join('') +
     `<div id="stot"></div><button class="nbtn sec small" id="sclr">Очистити ціни</button></div>`;
 }
@@ -1996,7 +1996,159 @@ function sBind(v){
   v.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { SS.lv = b.dataset.sl; SS.vi = 0; viewSch(v); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-sv2]').forEach(b => b.onclick = () => { SS.vi = +b.dataset.sv2; viewSch(v); });
   v.querySelectorAll('[data-pr]').forEach(i => i.oninput = () => { SS.prices[i.dataset.pr] = i.value; sSave(); const t = $('#stot', v); if (t) t.innerHTML = sTotHtml(); });
+  sImpBind(v);
   const cl = $('#sclr', v); if (cl) cl.onclick = () => { SS.prices = {}; sSave(); viewSch(v); };
+}
+
+/* ---------- Імпорт цін із файлу (xlsx / csv): розбір у браузері, дані лишаються на пристрої ---------- */
+const SL_LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', i: 'і', b: 'в', h: 'н' };
+function sNorm(t){
+  let s = String(t == null ? '' : t).toLowerCase().replace(/ё/g, 'е').replace(/[’'`ʼ"«»]/g, '').replace(/[a-z]/g, ch => SL_LAT[ch] || ch);
+  s = s.split(/[,(\[]/)[0].replace(/\s+\d+([.,]\d+)?\s*(л|кг|l|kg|г|мл)\b.*$/, '');
+  s = s.replace(/[\-–—_]/g, ' ').replace(/\s+/g, ' ').trim();
+  for (let i = 0; i < 2; i++) s = s.replace(/\s+(кс|ке|вг|рк|тн|вр|мд|со|ск|ес|вс|кэ|вп|рг|сп|к\.с\.|к\.е\.)$/, '');
+  return s;
+}
+function sNum(v){
+  if (typeof v === 'number') return v > 0 ? v : null;
+  let s = String(v == null ? '' : v).replace(/ /g, ' ').trim(); if (!s || !/\d/.test(s)) return null;
+  if (/[а-яіїєґa-z]/i.test(s.replace(/грн\.?|uah|usd|eur|євро|долар\S*|₴|\$|€|з\s*пдв|без\s*пдв/gi, ''))) return null;
+  s = s.replace(/[^\d,.\-\s]/g, '').replace(/\s+/g, '');
+  if (/,\d{1,2}$/.test(s) && !/\./.test(s)) s = s.replace(',', '.'); else s = s.replace(/,/g, '');
+  const n = parseFloat(s); return n > 0 && isFinite(n) ? n : null;
+}
+function sCsv(text){
+  const delim = (text.match(/;/g) || []).length >= (text.match(/\t/g) || []).length && (text.match(/;/g) || []).length > 0 ? ';' : ((text.match(/\t/g) || []).length ? '\t' : ',');
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === delim) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+async function sXlsx(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder();
+  let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('not zip');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const files = {};
+  for (let i = 0; i < n; i++) {
+    const method = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    files[td.decode(u8.subarray(p + 46, p + 46 + nl))] = { method, csz, lo }; p += 46 + nl + el + cl;
+  }
+  const read = async name => {
+    const f = files[name]; if (!f) return null;
+    const st = f.lo + 30 + dv.getUint16(f.lo + 26, true) + dv.getUint16(f.lo + 28, true), data = u8.subarray(st, st + f.csz);
+    if (f.method === 0) return td.decode(data);
+    if (typeof DecompressionStream === 'undefined') throw new Error('nods');
+    const out = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    return td.decode(out);
+  };
+  const parse = x => new DOMParser().parseFromString(x, 'application/xml');
+  const ss = []; const sx = await read('xl/sharedStrings.xml');
+  if (sx) parse(sx).querySelectorAll('si').forEach(si => ss.push(Array.from(si.querySelectorAll('t')).map(t => t.textContent).join('')));
+  const colIdx = r => { let c = 0; for (const ch of r.replace(/\d+/g, '')) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
+  const names = Object.keys(files).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
+  const sheets = [];
+  for (const nm of names) {
+    const doc = parse(await read(nm)), rows = [];
+    doc.querySelectorAll('row').forEach(rw => {
+      const arr = [];
+      rw.querySelectorAll('c').forEach(c => {
+        const t = c.getAttribute('t'), v = c.querySelector('v'); let val = '';
+        if (t === 's' && v) val = ss[+v.textContent] || ''; else if (t === 'inlineStr') val = Array.from(c.querySelectorAll('t')).map(x => x.textContent).join('');
+        else if (v) val = t === 'str' || t === 'b' || t === 'e' ? v.textContent : parseFloat(v.textContent);
+        arr[colIdx(c.getAttribute('r') || 'A1')] = val;
+      });
+      rows.push(arr);
+    });
+    sheets.push(rows);
+  }
+  return sheets;
+}
+function sKnown(){
+  const m = {};
+  SCH.crops.forEach(c => Object.values(c.lv).forEach(vs => vs.forEach(v => v.phases.forEach(ph => ph.it.forEach(it => { m[sNorm(it.n)] = it.n; })))));
+  return m;
+}
+const SI = { st: null };   // стан імпорту
+function sAnalyze(sheets, fileName){
+  const known = sKnown(), hits = [];    // hits: {name, key, row, nameCol, sheet}
+  sheets.forEach((rows, si) => rows.forEach((r, ri) => (r || []).forEach((cell, ci) => {
+    if (typeof cell !== 'string') return; const k = sNorm(cell);
+    if (k && known[k]) hits.push({ key: k, name: known[k], row: ri, col: ci, sheet: si });
+  })));
+  if (!hits.length) return { fileName, sheets, hits, cols: [], known };
+  const colCount = {}; hits.forEach(h => { colCount[h.sheet + ':' + h.col] = (colCount[h.sheet + ':' + h.col] || 0) + 1; });
+  const best = Object.entries(colCount).sort((a, b) => b[1] - a[1])[0][0].split(':').map(Number);
+  const H = hits.filter(h => h.sheet === best[0] && h.col === best[1]);
+  const rows = sheets[best[0]], nc = best[1], cands = {};
+  H.forEach(h => (rows[h.row] || []).forEach((v, ci) => { if (ci !== nc && sNum(v) != null) cands[ci] = (cands[ci] || 0) + 1; }));
+  let hdrRow = -1; for (let i = 0; i < Math.min(rows.length, 20); i++) if ((rows[i] || []).some(c => typeof c === 'string' && /ціна|цена|price|вартість|грн|uah/i.test(c))) { hdrRow = i; break; }
+  const cols = Object.keys(cands).map(Number).sort((a, b) => a - b).map(ci => {
+    const hd = []; for (let i = Math.max(0, hdrRow); i <= Math.max(0, hdrRow) + 0; i++) hd.push(((rows[i] || [])[ci]) || '');
+    const label = String(hd[0] || '').trim() || ('колонка ' + (ci + 1));
+    return { ci, label, n: cands[ci], priceish: /ціна|цена|price|вартість|грн|uah|опт|роздр/i.test(label) };
+  });
+  return { fileName, sheets, rows, nc, H, cols, hits, known, hdrRow };
+}
+function sPackOf(row){
+  for (const c of row || []) { if (typeof c !== 'string') continue; const m = c.match(/(\d+(?:[.,]\d+)?)\s*(л|кг|l|kg)\b/i); if (m) return parseFloat(m[1].replace(',', '.')); }
+  return null;
+}
+function sImpResult(a, ci, mode, vat){
+  const out = {}, skipped = [];
+  (a.H || []).forEach(h => {
+    const row = a.rows[h.row] || []; let p = sNum(row[ci]); if (p == null) return;
+    if (vat) p = p / 1.2;
+    if (mode === 'pack') { const k = sPackOf(row); if (!k) { skipped.push(h.name); return; } p = p / k; }
+    if (!(h.name in out)) out[h.name] = Math.round(p * 100) / 100;
+  });
+  return { out, skipped };
+}
+function sImpHtml(){
+  const a = SI.st; if (!a) return '';
+  if (a.err) return `<div class="stot" style="margin-top:8px">${esc(a.err)}</div>`;
+  const total = Object.keys(a.known).length;
+  if (!a.H || !a.H.length) return `<div class="stot" style="margin-top:8px"><b>Препаратів не знайдено.</b><br>У файлі «${esc(a.fileName)}» не знайшлося жодної назви з ваших схем. Назви мають збігатися, наприклад «Спліт Дуо», «Дефенда Бор». Це має бути .xlsx або .csv.</div>`;
+  if (!a.cols.length) return `<div class="stot" style="margin-top:8px">Назви препаратів знайдено, але поруч немає колонки з числами (цінами).</div>`;
+  const sel = a.pick != null ? a.pick : (a.cols.find(c => /за\s*1|за\s*л|за\s*кг|л\/кг|per/i.test(c.label)) || a.cols.find(c => c.priceish) || a.cols[0]).ci;
+  a.pick = sel; const r = sImpResult(a, sel, a.mode || 'unit', !!a.vat), names = Object.keys(r.out);
+  return `<div class="stot" style="margin-top:8px"><b>Файл «${esc(a.fileName)}»</b><br>Знайдено ${names.length} з ${total} препаратів, що є у схемах.` +
+    `<div class="prow" style="border:0;padding:8px 0 2px"><span>Колонка з ціною</span><select id="simc" style="max-width:55%;border:1px solid var(--line);border-radius:10px;padding:7px;background:var(--bg);color:var(--ink)">${a.cols.map(c => `<option value="${c.ci}" ${c.ci === sel ? 'selected' : ''}>${esc(c.label)} (${c.n})</option>`).join('')}</select></div>` +
+    `<div class="prow" style="border:0;padding:2px 0"><span>Ціна у файлі</span><select id="simm" style="max-width:55%;border:1px solid var(--line);border-radius:10px;padding:7px;background:var(--bg);color:var(--ink)"><option value="unit" ${a.mode !== 'pack' ? 'selected' : ''}>за 1 л / 1 кг</option><option value="pack" ${a.mode === 'pack' ? 'selected' : ''}>за тару (об’єм із назви)</option></select></div>` +
+    `<label class="prow" style="border:0;padding:2px 0"><span>У файлі ціни з ПДВ 20 %: відняти</span><input type="checkbox" id="simv" ${a.vat ? 'checked' : ''} style="width:22px;height:22px"></label>` +
+    `<div class="vhint" style="margin:6px 0">Приклад: ` + names.slice(0, 4).map(n => esc(n) + ' ' + String(r.out[n]).replace('.', ',') + ' ₴').join(', ') + (names.length > 4 ? '…' : '') + `</div>` +
+    (r.skipped.length ? `<div class="vhint" style="margin:0 0 6px">Без розфасовки в рядку пропущено: ${esc(r.skipped.join(', '))}.</div>` : '') +
+    `<button class="nbtn small" id="sima" ${names.length ? '' : 'disabled'}>Підставити ціни (${names.length})</button></div>`;
+}
+function sImpBind(v){
+  const inp = $('#simf', v); if (inp) inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try {
+      let sheets; if (/\.(xlsx|xlsm)$/i.test(f.name)) sheets = await sXlsx(await f.arrayBuffer());
+      else if (/\.xls$/i.test(f.name)) throw new Error('Старий формат .xls не підтримується. Збережіть файл як .xlsx або .csv.');
+      else sheets = [sCsv(await f.text())];
+      SI.st = sAnalyze(sheets, f.name);
+    } catch (e) { SI.st = { err: e && e.message === 'nods' ? 'Цей браузер не вміє читати .xlsx. Збережіть файл як .csv.' : (e && e.message && /xls/.test(e.message) ? e.message : 'Не вдалося прочитати файл. Підійдуть .xlsx і .csv.') }; }
+    const box = $('#simp', v); if (box) { box.innerHTML = sImpHtml(); sImpBind2(v); }
+    inp.value = '';
+  };
+  sImpBind2(v);
+}
+function sImpBind2(v){
+  const a = SI.st; if (!a || !a.cols) return; const box = $('#simp', v); if (!box) return;
+  const re = () => { box.innerHTML = sImpHtml(); sImpBind2(v); };
+  const c = $('#simc', v); if (c) c.onchange = () => { a.pick = +c.value; re(); };
+  const m = $('#simm', v); if (m) m.onchange = () => { a.mode = m.value; re(); };
+  const t = $('#simv', v); if (t) t.onchange = () => { a.vat = t.checked; re(); };
+  const ap = $('#sima', v); if (ap) ap.onclick = () => {
+    const r = sImpResult(a, a.pick, a.mode || 'unit', !!a.vat);
+    Object.keys(r.out).forEach(n => { SS.prices[n] = String(r.out[n]).replace('.', ','); }); sSave(); SI.st = null; viewSch(v); window.scrollTo(0, document.body.scrollHeight);
+  };
 }
 
 /* ---------- Живлення: міні-тест (тренажер) ---------- */
