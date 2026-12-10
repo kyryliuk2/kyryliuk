@@ -1077,12 +1077,14 @@ function makeQuestion(p, fmtWish, dirWish, only, tset){
     if (tset) combos = combos.filter(x => tset.has(x[0] === 'terms' ? 'spec' : x[0]));
     for (const [t, d] of shuffle(combos)){
       const q = tryQ(p, t, fmt, d, only && only.ui);
-      if (q) return finish(q);
+      if (q) { q.dir = d; return finish(q); }
     }
   }
   return null;
 }
-function finish(q){ q.key = q.topic + '|' + q.pk + '|' + (q.ui == null ? '' : q.ui); if (!q.keys) q.keys = [q.key]; return q; }
+function finish(q){ q.key = q.topic + '|' + q.pk + '|' + (q.ui == null ? '' : q.ui); if (!q.keys) q.keys = [q.key];
+  if (!q.cards) q.cards = q.type === 'match' ? q.keys.map(k => 'p:' + k.split('|')[1]) : [(q.dir === 'rev' ? 'r:' : 'p:') + q.pk];
+  return q; }
 function quizPool(){
   const k = cropKey();
   return PRODUCTS.filter(p => catSel(p) && (!k || p.crops.some(n => cropMatch(n,k)) || p.uses.some(u => cropMatch(u[0],k))));
@@ -1139,6 +1141,18 @@ const freshCur = () => ({ done:false, correct:null, picked:null, sel:[], val:'',
 function newQuiz(qs, mode){ return { qs, i:0, score:0, combo:0, best:0, missed:[], mode, cur:freshCur(), anim:true, finished:false, byType:{} }; }
 const r2 = x => Math.round(x * 100) / 100;
 const fmtN = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
+// Правильна відповідь у тесті рухає прогрес так само, як «Знаю» на картці; помилка — як «Не знаю»
+function quizCredit(q, correct){
+  const now = Date.now(), ids = (q.cards || []).filter((id, i, a) => a.indexOf(id) === i);
+  ids.forEach(id => {
+    const s = Object.assign({ b:0, d:0, n:0, w:0, m:0 }, st(id)); s.n++;
+    if (correct){
+      if (!s.b || s.d <= now){ s.b = Math.min(5, (s.b || 0) + 1); s.d = now + INTERVALS[s.b] * DAY; }
+      if (s.m > 0){ s.m--; if (!s.m) S.fl.cleared = (S.fl.cleared || 0) + 1; }
+    } else { s.w++; s.m = Math.min(3, (s.m || 0) + 1); s.b = 1; s.d = now; }
+    S.cards[id] = s;
+  });
+}
 function finishQ(q, correct, frac){
   const c = quiz.cur; if (c.done) return;
   if (frac == null) frac = correct ? 1 : 0;
@@ -1154,6 +1168,7 @@ function finishQ(q, correct, frac){
   } else {
     quiz.combo = 0; quiz.missed.push(q); if (!q.nut){ S.weak[q.pid] = (S.weak[q.pid]||0) + 1; bankQ(q); } play('no'); buzz([40, 30, 40]);
   }
+  quizCredit(q, correct);
   save(); render();
 }
 function feedback(q, c){
@@ -2360,27 +2375,27 @@ function nutAvail(){ return nutEls().length ? nutCrops().length : 0; }
 function nutQs(n, els, crops){
   const out = [], seen = new Set();
   const opts4 = (good, bad) => { bad = shuffle(Array.from(new Set(bad.filter(x => x && x !== good)))).slice(0, 3); if (bad.length < 3) return null; const o = shuffle([good].concat(bad)); return { opts: o, ans: o.indexOf(good), good }; };
-  const push = (text, good, bad, exp) => { if (seen.has(text)) return; const o = opts4(good, bad); if (!o) return; seen.add(text); out.push(Object.assign({ type: 'mc', text, exp, nut: true, pid: '', topic: 'nutr', pk: '', keys: [] }, o)); };
+  const push = (text, good, bad, exp, cards) => { if (seen.has(text)) return; const o = opts4(good, bad); if (!o) return; seen.add(text); out.push(Object.assign({ type: 'mc', text, exp, nut: true, pid: '', topic: 'nutr', pk: '', keys: [], cards: cards || [] }, o)); };
   const L = NLAB;
   crops.forEach(c => els.forEach(e => {
     const d = c.e[e.s];
     c.ph.forEach((p, i) => {
       const x = d.c[i];
-      push(`${c.n}, фаза «${p.n}» (${p.w}). Яке значення має ${e.n.toLowerCase()} (${e.s})?`, L[x[0]], L, (x[1] ? x[1] + '. ' : '') + `Рівень оцінює відносну важливість елемента, а не норму внесення.`);
+      push(`${c.n}, фаза «${p.n}» (${p.w}). Яке значення має ${e.n.toLowerCase()} (${e.s})?`, L[x[0]], L, (x[1] ? x[1] + '. ' : '') + `Рівень оцінює відносну важливість елемента, а не норму внесення.`, ['nu:' + e.s + '|' + c.n]);
     });
     const others = NUTR.CR.filter(o => o.n !== c.n).map(o => o.e[e.s].f);
-    push(`На що впливає ${e.n.toLowerCase()} (${e.s}) у культури «${c.n}»?`, d.f, others, `${e.n}, ${c.n}: ${d.f}.`);
+    push(`На що впливає ${e.n.toLowerCase()} (${e.s}) у культури «${c.n}»?`, d.f, others, `${e.n}, ${c.n}: ${d.f}.`, ['nu:' + e.s + '|' + c.n]);
   }));
   els.forEach(e => {
     const others = NUTR.EL.filter(o => o.s !== e.s);
-    push(`Як проявляється нестача елемента «${e.n}»?`, e.lack, others.map(o => o.lack), `${e.n}: ${e.lack}. ${e.mob}.`);
-    push(`Яка основна роль елемента «${e.n}» у рослині?`, e.role, others.map(o => o.role), `${e.n}: ${e.role}`);
+    push(`Як проявляється нестача елемента «${e.n}»?`, e.lack, others.map(o => o.lack), `${e.n}: ${e.lack}. ${e.mob}.`, ['ne:' + e.s, 'nr:' + e.s]);
+    push(`Яка основна роль елемента «${e.n}» у рослині?`, e.role, others.map(o => o.role), `${e.n}: ${e.role}`, ['ne:' + e.s, 'nr:' + e.s]);
     crops.forEach(c => {
       const cr = c.ph.map((p, i) => ({ p, v: c.e[e.s].c[i] }));
       const key = cr.filter(r => r.v[0] === 3), zero = cr.filter(r => r.v[0] <= 1);
       if (key.length && zero.length >= 1) {
         const g = key[Math.floor(Math.random() * key.length)];
-        push(`${c.n}: у якій фазі елемент «${e.n}» має ключове значення?`, g.p.n, zero.map(r => r.p.n).concat(c.ph.map(p => p.n)), `${e.n}: ${g.v[1] || c.e[e.s].f}`);
+        push(`${c.n}: у якій фазі елемент «${e.n}» має ключове значення?`, g.p.n, zero.map(r => r.p.n).concat(c.ph.map(p => p.n)), `${e.n}: ${g.v[1] || c.e[e.s].f}`, ['nu:' + e.s + '|' + c.n]);
       }
     });
   });
